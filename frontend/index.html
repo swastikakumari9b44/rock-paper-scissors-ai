@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>Rock Paper Scissors AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:'Inter',sans-serif;
+
+background:linear-gradient(135deg,#0f172a,#1e293b,#020617);
+color:white;
+}
+
+.container{
+
+width:420px;
+padding:40px;
+
+border-radius:20px;
+
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(20px);
+
+box-shadow:
+0 20px 40px rgba(0,0,0,0.5),
+inset 0 0 20px rgba(255,255,255,0.05);
+
+text-align:center;
+}
+
+h1{
+margin-bottom:30px;
+font-weight:800;
+letter-spacing:1px;
+}
+
+.buttons{
+
+display:flex;
+gap:15px;
+justify-content:center;
+margin-bottom:30px;
+}
+
+button{
+
+padding:14px 22px;
+border:none;
+border-radius:12px;
+
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+
+background:linear-gradient(135deg,#6366f1,#22c55e);
+color:white;
+
+transition:all .25s ease;
+}
+
+button:hover{
+
+transform:translateY(-3px);
+box-shadow:0 10px 20px rgba(0,0,0,0.4);
+
+}
+
+.result{
+
+margin-top:25px;
+padding:18px;
+
+border-radius:12px;
+
+background:rgba(255,255,255,0.06);
+
+font-size:18px;
+line-height:1.6;
+
+}
+
+.move{
+
+font-weight:700;
+}
+
+.win{
+color:#22c55e;
+}
+
+.lose{
+color:#ef4444;
+}
+
+.tie{
+color:#eab308;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1>Rock Paper Scissors AI</h1>
+
+<div class="buttons">
+
+<button onclick="play('R')">🪨 Rock</button>
+<button onclick="play('P')">📄 Paper</button>
+<button onclick="play('S')">✂️ Scissors</button>
+
+</div>
+
+<div class="result" id="result">
+Make your move!
+</div>
+
+</div>
+
+
+<script>
+
+
+let userHistory = [];
+
+async function play(move){
+    // Send POST request with current history
+    let response = await fetch("http://127.0.0.1:8000/play", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            user_move: move,
+            history: userHistory
+        })
+    });
+    
+    let data = await response.json();
+
+    // Track move in client-side state
+    userHistory.push(move);
+
+    let resultClass = "";
+    if (data.result === "You Win") resultClass = "win";
+    else if (data.result === "AI Wins") resultClass = "lose";
+    else resultClass = "tie";
+
+    document.getElementById("result").innerHTML =
+    `Your Move: <span class="move">${data.user}</span><br>
+    AI Move: <span class="move">${data.ai}</span><br>
+    Result: <span class="${resultClass}">${data.result}</span>`;
+}
+</script>
+
+
+</body>
+</html>
